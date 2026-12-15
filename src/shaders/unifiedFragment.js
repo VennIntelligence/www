@@ -142,6 +142,83 @@ float sdTetrahedron(vec3 p, float r) {
                  max(-p.x + p.y + p.z,  p.x - p.y + p.z));
   return (md - r) / sqrt(3.0);
 }
+
+/* ── Brand mark (VAI) as a 2D signed distance, in mark units (y down, origin top-left) ──
+ * Same geometry as src/config/brandMark.js: three diagonal bands (V's left arm, the shared
+ * V/A diagonal, A's right leg), the A's crossbar and the I. Negative inside. */
+float sdMarkBand(vec2 q, float xTop, float xBot) {
+  float xc = xTop + (xBot - xTop) * q.y / MARK_H;
+  float k = MARK_H / sqrt(MARK_H * MARK_H + MARK_RUN * MARK_RUN);   // horizontal -> normal distance
+  return max(max(-q.y, q.y - MARK_H), (abs(q.x - xc) - 0.5 * MARK_STROKE) * k);
+}
+float sdMarkRect(vec2 q, vec2 lo, vec2 hi) {
+  vec2 c = 0.5 * (lo + hi), h = 0.5 * (hi - lo);
+  vec2 d = abs(q - c) - h;
+  return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);
+}
+float sdBrandMark(vec2 q) {
+  float x0 = MARK_X0, r = MARK_RUN;
+  float d = sdMarkBand(q, x0, x0 + r);
+  d = min(d, sdMarkBand(q, x0 + 2.0 * r, x0 + r));
+  d = min(d, sdMarkBand(q, x0 + 2.0 * r, x0 + 3.0 * r));
+  float t = MARK_BAR_Y / MARK_H;
+  float barL = x0 + 2.0 * r - r * t + 0.5 * MARK_STROKE;
+  float barR = x0 + 2.0 * r + r * t - 0.5 * MARK_STROKE;
+  d = min(d, sdMarkRect(q, vec2(barL - 1.0, MARK_BAR_Y - 0.5 * MARK_BAR_H), vec2(barR + 1.0, MARK_BAR_Y + 0.5 * MARK_BAR_H)));
+  float xI = x0 + 3.0 * r + 0.5 * MARK_STROKE + MARK_GAP_I;
+  d = min(d, sdMarkRect(q, vec2(xI, 0.0), vec2(xI + MARK_STEM_I, MARK_H)));
+  return d;
+}
+
+// Coverage (0..1) of the mark at in-plane coordinates (u right, v up) whose origin is the mark centre.
+// unitsPerWorld converts world units to mark units; pxWorld is one screen pixel in world units.
+float etchCoverage(float u, float v, float unitsPerWorld, float pxWorld) {
+  vec2 q = vec2(u * unitsPerWorld + 0.5 * MARK_W, -v * unitsPerWorld + 0.5 * MARK_H);
+  float aa = max(pxWorld * unitsPerWorld, 1.0);
+  return 1.0 - smoothstep(-aa, aa, sdBrandMark(q));
+}
+
+/* Mark on the cube: each face gets its own upright frame so the mark reads from outside that face. */
+float cubeEtchMask(vec3 sp, float pxWorld) {
+  vec3 a = abs(sp);
+  vec2 f;
+  if (a.x >= a.y && a.x >= a.z)      f = vec2(-sign(sp.x) * sp.z, sp.y);
+  else if (a.y >= a.z)               f = vec2(sp.x, -sign(sp.y) * sp.z);
+  else                               f = vec2(sign(sp.z) * sp.x, sp.y);
+  float unitsPerWorld = MARK_W / (2.0 * ETCH_MARK_WIDTH * gCubeScale);
+  return etchCoverage(f.x, f.y, unitsPerWorld, pxWorld);
+}
+
+/* Mark on the tetrahedron of sdTetrahedron(sp, gCubeScale * 1.4): faces with outward normals
+ * (-1,-1,-1), (1,1,-1), (-1,1,1), (1,-1,1); each face's "up" points at one of its corners and
+ * the mark is centred on the face's incentre. */
+float tetraEtchMask(vec3 sp, float pxWorld) {
+  float d1 = -sp.x - sp.y - sp.z, d2 = sp.x + sp.y - sp.z, d3 = -sp.x + sp.y + sp.z, d4 = sp.x - sp.y + sp.z;
+  vec3 n, top;
+  if (d1 >= d2 && d1 >= d3 && d1 >= d4)  { n = vec3(-1.0, -1.0, -1.0); top = vec3(-1.0,  1.0, -1.0); }
+  else if (d2 >= d3 && d2 >= d4)         { n = vec3( 1.0,  1.0, -1.0); top = vec3( 1.0,  1.0,  1.0); }
+  else if (d3 >= d4)                     { n = vec3(-1.0,  1.0,  1.0); top = vec3( 1.0,  1.0,  1.0); }
+  else                                   { n = vec3( 1.0, -1.0,  1.0); top = vec3( 1.0,  1.0,  1.0); }
+  n = normalize(n);
+  float inR = gCubeScale * 1.4 / sqrt(3.0);           // centre to face
+  vec3 c = n * inR;                                   // face incentre
+  vec3 corner = normalize(top) * 3.0 * inR;           // circumradius = 3 x inradius
+  vec3 up = normalize(corner - c);
+  vec3 right = cross(up, n);
+  vec3 rel = sp - c;
+  float edge = 2.0 * sqrt(6.0) * inR;
+  float unitsPerWorld = MARK_W / (ETCH_TETRA_WIDTH * edge);
+  return etchCoverage(dot(rel, right), dot(rel, up), unitsPerWorld, pxWorld);
+}
+
+/* Etched-mark coverage on the morphing glass shape: cube mapping, crossing to the tetrahedron's. */
+float glassEtchMask(vec3 pWorld, float pxWorld) {
+  vec3 sp = gSpikeRot * (pWorld - gSpikePos);
+  float m = smoothstep(0.35, 0.65, uMorphFactor);
+  float cube  = m < 0.999 ? cubeEtchMask(sp, pxWorld)  : 0.0;
+  float tetra = m > 0.001 ? tetraEtchMask(sp, pxWorld) : 0.0;
+  return mix(cube, tetra, m);
+}
 #endif
 
 /* ── Wobble ── */
@@ -1041,6 +1118,16 @@ void main() {
     vec3 edgeGlow = edgeGlowColor * pow(1.0 - cosTheta, 3.0) * GLASS_EDGE_GLOW_BOOST;
 
     color = mix(transmitted, reflColor, fresnel) + specColor + edgeGlow;
+
+    // Etched mark: frosted glass scatters instead of refracting, so the mark reads as a milky,
+    // softly lit area over the clear glass (warmer on the gold tetrahedron).
+    {
+      float pxWorld = dSpike / (min(uResolution.x, uResolution.y) * abs(CAM_FOV)) / max(cosTheta, 0.25);
+      float etch = glassEtchMask(hitFront, pxWorld) * ETCH_STRENGTH;
+      vec3 tint = mix(ETCH_COLOR, ETCH_COLOR_WARM, uMorphFactor);
+      vec3 frost = mix(transmitted, tint, 0.7) * (0.55 + 0.45 * cosTheta) + specColor * 0.3;
+      color = mix(color, frost, etch);
+    }
     hitAlpha = 1.0;
 
   } else if (dScene < MAX_DIST) {

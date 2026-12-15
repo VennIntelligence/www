@@ -3,3 +3,16 @@ export const BRAND_MARK = {
   viewBox: '0 0 683.22 380',
   d: 'M0 0L99.09 0L251.09 380L152 380ZM304 0L403.09 0L251.09 380L152 380ZM304 0L403.09 0L555.09 380L456 380ZM301.77 215.8L405.32 215.8L405.32 285.8L301.77 285.8ZM589.09 0L683.22 0L683.22 380L589.09 380Z',
 };
+
+// The same geometry as numbers, for the cube etching in the WebGL shader (y down, from the top-left).
+export const BRAND_MARK_GEOMETRY = {
+  "width": 683.22,
+  "height": 380,
+  "x0": 49.54,
+  "run": 152,
+  "stroke": 99.09,
+  "gapI": 34,
+  "stemI": 94.13,
+  "barY": 250.8,
+  "barH": 70
+};

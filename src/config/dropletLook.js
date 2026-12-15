@@ -81,6 +81,21 @@ export const SPIKE_MIN_SPEED = 0.25;
 // 弹球边界（世界坐标）。立方体不能超出此范围。
 // [左, 右, 下, 上]。默认 [-2.6, 2.6, -1.45, 1.35]。
 export const SPIKE_BOUNDS = [-2.6, 2.6, -1.45, 1.35];
+
+// Etched brand mark on the glass shape's faces (frosted glass), kept through every phase:
+// the small hero cube, the large video cube and the tetrahedron.
+// markWidth: mark width as a share of a cube face's width. Default 0.62.
+// tetraWidth: mark width as a share of a tetrahedron edge (the mark is centred on the face's incentre;
+//   about 0.50 is the most that fits). Default 0.44.
+// strength: how frosted the etched area is (0 = invisible, 1 = opaque frost). Default 0.55.
+// color / colorWarm: frost tint on the cold glass and on the warm gold tetrahedron.
+export const CUBE_ETCH = {
+  markWidth: 0.62,
+  tetraWidth: 0.44,
+  strength: 0.55,
+  color: '#EEF2F6',
+  colorWarm: '#FFE9BE',
+};
 // 弹球 Z 轴范围 [最小, 最大]。默认 [0.1, 0.8]。
 export const SPIKE_Z_RANGE = [0.1, 0.8];
 // 立方体被鼠标拖拽抛出时的速度增益。默认 0.22。越大抛出速度越快。

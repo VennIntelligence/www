@@ -1,8 +1,9 @@
-import { WAVE_LOOK, RENDER_SCALE, cssColorToVec3,
+import { WAVE_LOOK, RENDER_SCALE, cssColorToVec3, CUBE_ETCH,
   LIQUID_BG_COL_BASE, LIQUID_BG_COL_BRIGHT,
   LIQUID_BG_COL_DEEP, LIQUID_BG_COL_SHADOW, LIQUID_BG_COL_PEAK,
 } from '../config/dropletLook';
 import { FROSTED_WAVE_LOOK } from '../config/frostedWaveLook';
+import { BRAND_MARK_GEOMETRY as MARK } from '../config/brandMark';
 import { fragmentShaderBody } from '../shaders/unifiedFragment';
 
 // ══════════════════════════════════════════════════════════════
@@ -178,6 +179,21 @@ const LOOK_MAP = [
   ['FW_VIGNETTE_OUTER',     fw.vignetteOuter],
   ['FW_VIGNETTE_DARK_FLOOR',fw.vignetteDarkFloor],
   ['FW_MASTER_BRIGHTNESS',  fw.masterBrightness],
+  // ── etched brand mark on the cube (geometry from src/config/brandMark.js) ──
+  ['ETCH_MARK_WIDTH',       CUBE_ETCH.markWidth],
+  ['ETCH_STRENGTH',         CUBE_ETCH.strength],
+  ['ETCH_COLOR',            cssColorToVec3(CUBE_ETCH.color), 'v3'],
+  ['ETCH_TETRA_WIDTH',      CUBE_ETCH.tetraWidth],
+  ['ETCH_COLOR_WARM',       cssColorToVec3(CUBE_ETCH.colorWarm), 'v3'],
+  ['MARK_W',                MARK.width],
+  ['MARK_H',                MARK.height],
+  ['MARK_X0',               MARK.x0],
+  ['MARK_RUN',              MARK.run],
+  ['MARK_STROKE',           MARK.stroke],
+  ['MARK_GAP_I',            MARK.gapI],
+  ['MARK_STEM_I',           MARK.stemI],
+  ['MARK_BAR_Y',            MARK.barY],
+  ['MARK_BAR_H',            MARK.barH],
 ];
 
 function buildLookDefines() {
