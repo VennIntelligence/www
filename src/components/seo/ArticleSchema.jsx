@@ -38,7 +38,7 @@ export default function ArticleSchema({ slug, date, title, excerpt, tags }) {
         'name': 'Venn Intelligence Foundation',
         'logo': {
           '@type': 'ImageObject',
-          'url': 'https://vennai.org/brand/venn-avatar-black.png',
+          'url': 'https://vennai.org/brand/venn-avatar.png',
         },
       },
       'mainEntityOfPage': {

@@ -1,13 +1,9 @@
 import '../../styles/components/brand-wordmark.css';
+import { BRAND_MARK } from '../../config/brandMark';
 
 const BRAND_LABELS = {
   full: 'Venn AI',
   short: 'Venn',
-};
-
-const BRAND_TAILS = {
-  full: 'enn AI',
-  short: 'enn',
 };
 
 export default function BrandWordmark({
@@ -17,7 +13,7 @@ export default function BrandWordmark({
   style,
   ...props
 }) {
-  const resolvedVariant = BRAND_LABELS[variant] ? variant : 'full';
+  const label = BRAND_LABELS[variant] ?? BRAND_LABELS.full;
   const resolvedSize = typeof size === 'number' ? `${size}px` : size;
   const composedClassName = ['brand-wordmark', className].filter(Boolean).join(' ');
 
@@ -25,11 +21,13 @@ export default function BrandWordmark({
     <span
       className={composedClassName}
       style={{ '--brand-wordmark-size': resolvedSize, ...style }}
-      aria-label={BRAND_LABELS[resolvedVariant]}
+      aria-label={label}
       {...props}
     >
-      <span className="brand-wordmark__mark">V</span>
-      <span className="brand-wordmark__text">{BRAND_TAILS[resolvedVariant]}</span>
+      <svg className="brand-wordmark__mark" viewBox={BRAND_MARK.viewBox} aria-hidden="true" focusable="false">
+        <path d={BRAND_MARK.d} />
+      </svg>
+      <span className="brand-wordmark__text">{label}</span>
     </span>
   );
 }

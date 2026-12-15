@@ -2,11 +2,11 @@
   --brand-wordmark-size: 19px;
   --brand-wordmark-color: rgba(224, 224, 224, 0.85);
   --brand-wordmark-mark-color: #ffffff;
-  --brand-wordmark-gap: calc(var(--brand-wordmark-size) * 0.1);
-  --brand-wordmark-mark-scale: 1.21;
+  --brand-wordmark-gap: calc(var(--brand-wordmark-size) * 0.5);
+  --brand-wordmark-mark-scale: 0.9; /* mark height relative to the text size (about cap height) */
 
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   gap: var(--brand-wordmark-gap);
   color: var(--brand-wordmark-color);
   font-family: var(--font-sans);
@@ -17,9 +17,10 @@
 }
 
 .brand-wordmark__mark {
-  color: var(--brand-wordmark-mark-color);
-  font-size: calc(var(--brand-wordmark-size) * var(--brand-wordmark-mark-scale));
-  font-weight: 700;
+  height: calc(var(--brand-wordmark-size) * var(--brand-wordmark-mark-scale));
+  width: auto;
+  fill: var(--brand-wordmark-mark-color);
+  flex: none;
 }
 
 .brand-wordmark__text {
