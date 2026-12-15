@@ -1,6 +1,10 @@
 name = "www"
 main = "worker.js"
 compatibility_date = "2026-03-28"
+# Serve only on vennai.org: the account's workers.dev subdomain would otherwise expose a second,
+# personal-looking hostname. Access-protected version previews stay available.
+workers_dev = false
+preview_urls = true
 
 [vars]
 STRIPE_FORMAL_CONSULTING_PRICE_ID = "price_1TNwNj3XjhTjA4m7a66dA3lT"
