@@ -1,0 +1,849 @@
+/* ============================================================
+   Hero Section — Deep-space glass droplet stage
+   ============================================================ */
+
+.hero-section {
+  /* 内容区位置参数 */
+  --hero-content-pad-inline: 56px; /* 标题/分隔线的左侧内边距；默认标准值：56px。 */
+
+  /* 玻璃面板高度参数 */
+  --hero-panel-height: calc(100svh / 5); /* 面板占视口高度的比例；默认标准值：1/5 视口高度。往大调面板越高。 */
+  --hero-panel-min-height: 140px; /* 面板最小高度，防止过小；默认标准值：140px。 */
+
+  /* 分隔线间距参数 — 上下等距 */
+  --hero-divider-gap: clamp(14px, 2vh, 26px); /* 标题↔分隔线↔面板的间距（上下相同）；默认标准值：clamp(14px, 2vh, 26px)。 */
+
+  /* slogan 面板内边距 */
+  --hero-subtitle-pad-top: clamp(22px, 2.8vh, 32px);
+  --hero-subtitle-pad-inline: 56px;
+  --hero-subtitle-pad-bottom: 22px;
+
+  /* slogan 面板玻璃透明度参数 */
+  --hero-subtitle-glass-top-white-alpha: 0.00; /* 顶部白雾透明度；默认标准值：0.05。越大越白，越小越通透。 */
+  --hero-subtitle-glass-mid-white-alpha: 0.005; /* 中段白雾透明度；默认标准值：0.015。用于控制玻璃中层泛白感。 */
+  --hero-subtitle-glass-bottom-dark-alpha: 0.01; /* 底部暗色透明度；默认标准值：0.05。越大越厚重。 */
+  --hero-subtitle-glass-left-accent-alpha: 0.08; /* 左侧蓝色玻璃染色透明度；默认标准值：0.08。 */
+  --hero-subtitle-glass-mid-accent-alpha: 0.004; /* 中部蓝色玻璃染色透明度；默认标准值：0.04。 */
+  --hero-subtitle-glass-right-accent-alpha: 0.001; /* 右侧白蓝染色透明度；默认标准值：0.03。 */
+
+  /* slogan 面板磨砂强度参数 */
+  --hero-subtitle-blur: 10px; /* 背景模糊强度；默认标准值：8px。越大越糊。 */
+  --hero-subtitle-saturate: 1.0; /* 背景饱和度增强；默认标准值：1.06。1 为不增强。 */
+
+  /* slogan 面板白边参数 */
+  --hero-subtitle-top-border-color: rgba(255, 255, 255, 0); /* 顶部白边颜色；默认标准值：rgba(255, 255, 255, 0)。当前关闭顶部白边/倒角。 */
+  --hero-subtitle-bottom-border-color: rgba(255, 255, 255, 0.04); /* 底部细边颜色；默认标准值：rgba(255, 255, 255, 0.04)。 */
+
+  /* slogan 面板阴影参数 */
+  --hero-subtitle-inner-shadow: inset 0 0 0 rgba(255, 255, 255, 0); /* 内阴影；默认标准值：inset 0 0 0 rgba(255, 255, 255, 0)。当前关闭内阴影。 */
+  --hero-subtitle-outer-shadow: 0 0 0 rgba(3, 8, 20, 0); /* 外阴影；默认标准值：0 0 0 rgba(3, 8, 20, 0)。当前关闭外阴影。 */
+
+  /* slogan 面板顶部发光边参数 */
+  --hero-subtitle-edge-glow-white-alpha: 0.0; /* 顶部发光白色强度；默认标准值：0.2。 */
+  --hero-subtitle-edge-glow-blue-alpha: 0.08; /* 顶部发光蓝色强度；默认标准值：0.08。 */
+  --hero-subtitle-edge-glow-opacity: 0; /* 顶部发光整体可见度；默认标准值：0。0 为完全关闭，1 为完全显示。 */
+  --hero-subtitle-edge-glow-blur: 6px; /* 顶部发光模糊半径；默认标准值：6px。 */
+
+  /* slogan 文字参数 */
+  --hero-subtitle-text-color: rgba(231, 242, 252, 0.76); /* 文字颜色；默认标准值：rgba(214, 231, 247, 0.76)。 */
+  --hero-subtitle-text-glow-near: rgba(102, 181, 255, 0.08); /* 文字近距离发光；默认标准值：rgba(102, 181, 255, 0.08)。 */
+  --hero-subtitle-text-glow-far: rgba(41, 93, 179, 0.04); /* 文字远距离发光；默认标准值：rgba(41, 93, 179, 0.04)。 */
+
+  position: relative;
+  z-index: 1; /* 内容层高于 UnifiedStage(z-index:0) */
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  /* 背景改为透明 — UnifiedStage 提供渲染内容 */
+  background: transparent;
+  overflow: hidden;
+  isolation: isolate;
+  /* 让点击穿透到 UnifiedStage，内容子元素单独开启 pointer-events */
+  pointer-events: none;
+}
+
+.hero__stage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hero__stage--interactive {
+  pointer-events: auto;
+  cursor: default;
+}
+
+.hero-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  /* 移除渐变遮罩 — UnifiedStage 已负责背景渲染 */
+  background: transparent;
+  pointer-events: none;
+}
+
+.hero-section::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  /* 移除渐变遮罩 — UnifiedStage 已负责背景渲染 */
+  background: transparent;
+  pointer-events: none;
+}
+
+/*
+ * Hero → About 跨页过渡层
+ * 在 Hero 底部最后 18% 区域逐渐从全透明过渡到 About 的背景基色(#03060d)，
+ * 消除两个 section 之间的硬切换。
+ * z-index 高于 ::after 层，渲染在最上面。
+ */
+.hero-section .hero__transition-fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 22%;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(3, 6, 13, 0.08) 20%,
+    rgba(3, 6, 13, 0.28) 45%,
+    rgba(3, 6, 13, 0.62) 70%,
+    rgba(3, 6, 13, 0.88) 88%,
+    #03060d 100%
+  );
+}
+
+.hero__content {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end; /* 从底部向上堆叠 */
+  align-items: flex-start;
+  pointer-events: none;
+}
+
+.hero__title-area {
+  max-width: min(64rem, 80vw); /* 标题区最大宽度；默认标准值：min(64rem, 80vw)。设得足够大，避免长单词（如 Intelligence）被切成两行。 */
+  display: flex;
+  align-items: flex-end;
+  padding-left: var(--hero-content-pad-inline);
+  pointer-events: auto;
+}
+
+.hero__title-backdrop {
+  position: relative;
+  display: inline-block;
+  padding: 22px 34px 24px 0;
+}
+
+.hero__title {
+  font-family: var(--font-sans);
+  font-size: clamp(3.35rem, 6.95vw, 7.1rem);
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  line-height: 0.88;
+  color: rgba(245, 250, 255, 0.97);
+  user-select: none;
+  -webkit-user-select: none;
+  /* 模糊→清晰出场动画；默认标准值：持续 1.2s。 */
+  animation: hero-blur-reveal 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero__title--compact {
+  /* 中文字体视觉偏小，略微放大以匹配英文的视觉重量；
+     默认标准值：clamp(3.0rem, 5.8vw, 5.8rem)。
+     调大 → 中文标题更醒目；调小 → 与英文差距更小 */
+  font-size: clamp(3.0rem, 5.8vw, 5.8rem);
+  letter-spacing: -0.02em;
+  line-height: 1.02;
+}
+
+.hero__title--compact .hero__title-line {
+  white-space: nowrap;
+}
+
+.hero__title-line {
+  display: block;
+  position: relative;
+  word-break: keep-all;     /* 只按空格换行，单词内部永不截断 */
+  overflow-wrap: normal;    /* 禁止强制在单词中间断行 */
+  text-shadow:
+    0 10px 24px rgba(4, 9, 20, 0.42),
+    0 0 16px rgba(121, 190, 255, 0.08);
+  /* 语言切换时 key 变化引发重挂载，触发此入场动画；
+     默认标准值：340ms。调大更柔和，调小更利落。 */
+  animation: hero-title-reveal 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 每行错开 60ms，形成瀑布式依次入场感 */
+.hero__title-line:nth-child(2) { animation-delay: 60ms; }
+.hero__title-line:nth-child(3) { animation-delay: 120ms; }
+.hero__title-line:nth-child(4) { animation-delay: 180ms; }
+
+.hero__title-line--secondary {
+  margin-top: -0.12em;
+}
+
+/* 复用 About 第三行同款蓝色渐变，仅作用于 Hero 的 Foundation 行 */
+.hero__title-line--foundation-gradient {
+  color: rgb(var(--hue-blue-bright) / 0.96);
+}
+
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .hero__title-line--foundation-gradient .magnet-char {
+    background: linear-gradient(135deg, rgb(var(--hue-blue-bright)), rgb(var(--hue-blue) / 0.8));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+.hero__divider {
+  position: relative;
+  margin: var(--hero-divider-gap) 0;
+  margin-left: var(--hero-content-pad-inline);
+  width: clamp(180px, 24vw, 320px);
+  max-width: 100%;
+  height: clamp(2px, 0.22vw, 3px);
+  border-radius: 999px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(239, 248, 255, 0.92) 0%,
+    rgba(174, 218, 255, 0.42) 18%,
+    rgba(96, 160, 238, 0.12) 52%,
+    transparent 100%
+  );
+  box-shadow:
+    0 0 10px rgba(105, 181, 255, 0.14),
+    0 0 22px rgba(105, 181, 255, 0.07);
+}
+
+.hero__divider::before,
+.hero__divider::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.hero__divider::before {
+  inset: -9px -14px;
+  background:
+    radial-gradient(circle at 6% 50%, rgba(255, 255, 255, 0.42), transparent 18%),
+    linear-gradient(90deg, rgba(143, 207, 255, 0.18) 0%, rgba(143, 207, 255, 0.05) 32%, transparent 72%);
+  filter: blur(9px);
+  z-index: -1;
+}
+
+.hero__divider::after {
+  inset: -6px -10px;
+  background:
+    radial-gradient(circle at 82% 50%, rgba(226, 242, 255, 0.18) 0%, rgba(167, 214, 255, 0.14) 12%, rgba(138, 201, 255, 0.08) 20%, transparent 34%),
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(150, 210, 255, 0.01) 34%,
+      rgba(150, 210, 255, 0.04) 58%,
+      rgba(188, 231, 255, 0.18) 82%,
+      rgba(230, 244, 255, 0.38) 100%
+    );
+  box-shadow:
+    0 0 10px rgba(189, 233, 255, 0.1),
+    0 0 20px rgba(126, 197, 255, 0.07);
+  filter: blur(1px);
+  transform-origin: 100% 50%;
+  animation: hero-divider-breathe 6.8s cubic-bezier(0.28, 0, 0.18, 1) infinite;
+}
+
+.hero__subtitle-area {
+  position: relative;
+  width: 100%;
+  height: var(--hero-panel-height);
+  min-height: var(--hero-panel-min-height);
+  flex-shrink: 0;
+  pointer-events: auto;
+  transform-origin: 50% 100%;
+  will-change: transform;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, var(--hero-subtitle-glass-top-white-alpha)),
+      rgba(255, 255, 255, var(--hero-subtitle-glass-mid-white-alpha)) 28%,
+      rgba(8, 15, 30, var(--hero-subtitle-glass-bottom-dark-alpha)) 100%
+    ),
+    linear-gradient(
+      90deg,
+      rgba(108, 156, 219, var(--hero-subtitle-glass-left-accent-alpha)) 0%,
+      rgba(177, 214, 255, var(--hero-subtitle-glass-mid-accent-alpha)) 52%,
+      rgba(235, 246, 255, var(--hero-subtitle-glass-right-accent-alpha)) 100%
+    );
+  backdrop-filter: blur(var(--hero-subtitle-blur)) saturate(var(--hero-subtitle-saturate));
+  -webkit-backdrop-filter: blur(var(--hero-subtitle-blur)) saturate(var(--hero-subtitle-saturate));
+  border-top: 1px solid var(--hero-subtitle-top-border-color);
+  border-bottom: 1px solid var(--hero-subtitle-bottom-border-color);
+  box-shadow: var(--hero-subtitle-inner-shadow), var(--hero-subtitle-outer-shadow);
+}
+
+.hero__subtitle-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: var(--hero-subtitle-pad-top) var(--hero-subtitle-pad-inline) var(--hero-subtitle-pad-bottom);
+  display: flex;
+  flex-direction: row; /* Desktop: 副标题左侧，社交链接紧随其后 */
+  align-items: flex-start; /* 顶部对齐 */
+  justify-content: flex-start;
+  gap: clamp(24px, 3vw, 48px);
+  transform-style: preserve-3d;
+}
+
+.hero__subtitle-shell::before {
+  content: '';
+  position: absolute;
+  left: -8%;
+  right: -8%;
+  top: -18px;
+  height: 32px;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      70% 130% at 50% 100%,
+      rgba(245, 249, 255, var(--hero-subtitle-edge-glow-white-alpha)) 0%,
+      rgba(148, 205, 255, var(--hero-subtitle-edge-glow-blue-alpha)) 42%,
+      transparent 72%
+    );
+  filter: blur(var(--hero-subtitle-edge-glow-blur));
+  opacity: var(--hero-subtitle-edge-glow-opacity);
+  pointer-events: none;
+  animation: hero-subtitle-edge-bounce 8.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.hero__subtitle {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.18em;
+  font-family: var(--font-sans);
+  font-size: clamp(0.92rem, 1.3vw, 1.12rem); /* 稍微放大；默认标准值：clamp(0.92rem, 1.3vw, 1.12rem)。 */
+  font-weight: 450;
+  letter-spacing: normal; /* 正常字间距，不刻意拉大 */
+  line-height: 1.6;
+  color: var(--hero-subtitle-text-color);
+  /* 副标题允许选中 */
+  text-shadow:
+    0 0 10px var(--hero-subtitle-text-glow-near),
+    0 0 22px var(--hero-subtitle-text-glow-far);
+  /* 模糊→清晰出场动画，比标题延迟 0.3s；默认标准值：持续 1.4s，延迟 0.3s。 */
+  animation: hero-blur-reveal 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
+}
+
+.hero__subtitle--compact {
+  gap: 0;
+  letter-spacing: normal;
+}
+
+.hero__subtitle-line {
+  display: block;
+  width: fit-content;
+  will-change: transform, opacity;
+  position: relative;
+  /* 不裁剪 overflow，让发光自然溢出 */
+}
+
+/* 外发光扫光光标：柔和扩散球形光斑，无硬边 */
+.hero__subtitle-line::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 120px;
+  height: 120px;
+  margin-top: -60px; /* 垂直居中 */
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle,
+      rgba(180, 220, 255, 0.28) 0%,
+      rgba(140, 200, 255, 0.14) 30%,
+      rgba(100, 175, 255, 0.05) 55%,
+      transparent 75%
+    );
+  filter: blur(28px); /* 大模糊半径，确保完全朦胧 */
+  opacity: 0;
+  animation: hero-subtitle-glow-sweep 14s ease-in-out infinite;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* 每行错开扫光时间，产生波浪序列感 */
+.hero__subtitle-line:nth-child(2)::after {
+  animation-delay: 0.6s;
+}
+
+.hero__subtitle-line:nth-child(3)::after {
+  animation-delay: 1.2s;
+}
+
+/* ---------- 社交链接条 ---------- */
+.hero__social-bar {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-shrink: 0;
+  padding-left: 24px;
+  border-left: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.hero__social-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: rgba(200, 220, 245, 0.5);
+  text-decoration: none;
+  font-family: var(--font-sans);
+  font-size: clamp(0.72rem, 0.9vw, 0.82rem); /* 社交链接文字缩小一号；默认标准值：clamp(0.72rem, 0.9vw, 0.82rem)。 */
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  transition: color 0.45s ease, text-shadow 0.45s ease;
+}
+
+/* 图标外围的朦胧月晕光环 — 完全模糊、无硬边 */
+.hero__social-link::before {
+  content: '';
+  position: absolute;
+  left: 7px; /* 居中于图标 */
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: rgba(140, 200, 255, 0);
+  filter: blur(14px); /* 始终保持大模糊半径，确保没有硬边 */
+  transition: background 0.45s ease;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.hero__social-link:hover {
+  color: rgba(220, 240, 255, 0.95);
+  text-shadow:
+    0 0 10px rgba(140, 210, 255, 0.30),
+    0 0 24px rgba(100, 175, 255, 0.12);
+}
+
+/* hover 时月晕扩散 — 纯色 + 大模糊 = 完全朦胧的光晕 */
+.hero__social-link:hover::before {
+  background: rgba(150, 210, 255, 0.38);
+}
+
+.hero__social-icon {
+  position: relative;
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  transition: filter 0.45s ease;
+}
+
+.hero__social-link:hover .hero__social-icon {
+  filter:
+    drop-shadow(0 0 6px rgba(160, 215, 255, 0.45))
+    drop-shadow(0 0 14px rgba(120, 190, 255, 0.20));
+}
+
+/* ---------- Grants callout (below the title) ---------- */
+/*
+ * Editorial callout: no box, no fill. A gold hairline leads, then a mono kicker, the title,
+ * a facts line and a CTA. The whole block is one link that scrolls to #funding; it enters with the title.
+ */
+.hero__callout {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  /* 与大标题的间距；默认标准值：clamp(16px, 2.4vh, 28px) */
+  margin-top: clamp(16px, 2.4vh, 28px);
+  /* 左侧金色发丝线的留白；默认标准值：18px */
+  padding-left: 18px;
+  pointer-events: auto;
+  text-decoration: none;
+  animation: hero-blur-reveal 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: 0.25s;
+}
+
+/* 左侧竖向发丝线：金色，自上而下渐隐 */
+.hero__callout::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 2px;
+  bottom: 2px;
+  width: 1px;
+  background: linear-gradient(180deg, rgb(var(--hue-gold) / 0.9) 0%, rgb(var(--hue-gold) / 0.35) 60%, transparent 100%);
+  box-shadow: 0 0 8px rgb(var(--hue-gold) / 0.35);
+}
+
+/* Kicker line ("Now funding"). 整行文字呼吸（透明度 + 光晕），下方一条自左向右扫光的细条。 */
+.hero__callout-kicker {
+  position: relative;
+  display: inline-block;
+  /* 为下方扫光条预留的高度；默认标准值：10px */
+  padding-bottom: 10px;
+  font-family: var(--font-mono);
+  /* 字号；默认标准值：clamp(1.05rem, 1.45vw, 1.35rem)。调大 → 身份行更醒目。 */
+  font-size: clamp(1.05rem, 1.45vw, 1.35rem);
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  /* 文字颜色：偏暖的象牙白，比纯金色收敛；默认标准值：rgb(255 240 205 / 0.92) */
+  color: rgb(255 240 205 / 0.92);
+  /* 呼吸周期；默认标准值：3.6s。调小 → 呼吸更急促。 */
+  animation: hero-kicker-breathe 3.6s ease-in-out infinite;
+}
+
+/* 文字呼吸：透明度与金色光晕一起起伏 */
+@keyframes hero-kicker-breathe {
+  0%, 100% {
+    opacity: 0.72;
+    text-shadow: 0 0 0 rgb(var(--hue-gold) / 0);
+  }
+  50% {
+    opacity: 1;
+    text-shadow: 0 0 18px rgb(var(--hue-gold) / 0.55);
+  }
+}
+
+/* 扫光条：底部一条细线，金色高光从左往右不停扫过 */
+.hero__callout-kicker::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  /* 扫光条高度；默认标准值：1px */
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(var(--hue-gold) / 0.25) 30%,
+    rgb(var(--hue-gold-bright) / 1) 50%,
+    rgb(var(--hue-gold) / 0.25) 70%,
+    transparent 100%
+  );
+  /* 高光宽度相对条长的倍数；默认标准值：200%（高光占可见长度约一半） */
+  background-size: 200% 100%;
+  /* 扫光周期；默认标准值：2.8s。调小 → 扫得更快。 */
+  animation: hero-kicker-sweep 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes hero-kicker-sweep {
+  0% { background-position: 100% 0; opacity: 0; }
+  12% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { background-position: -100% 0; opacity: 0; }
+}
+
+/* Title: site-wide sans stack, medium weight */
+.hero__callout-title {
+  font-family: var(--font-sans);
+  /* 字号；默认标准值：clamp(1.4rem, 2.6vw, 2.35rem)。调大 → 标题更抢眼。 */
+  font-size: clamp(1.4rem, 2.6vw, 2.35rem);
+  font-weight: 500;
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  color: rgba(245, 250, 255, 0.94);
+  text-shadow: 0 8px 24px rgba(4, 9, 20, 0.45);
+  max-width: 30ch;
+  overflow-wrap: break-word;
+}
+
+/* Facts line: sans, medium weight, plain statement of the terms.
+ * 默认标准值：字号 clamp(0.8rem, 0.95vw, 0.92rem)、字重 500、颜色 0.74 透明度。
+ * 字重调大 → 更粗更正式；颜色透明度调小 → 更低调。 */
+.hero__callout-facts {
+  font-family: var(--font-sans);
+  font-size: clamp(0.8rem, 0.95vw, 0.92rem);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: rgba(220, 235, 255, 0.74);
+}
+
+/* CTA：无下划线，悬停提亮 */
+.hero__callout-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+  /* 字号；默认标准值：clamp(0.9rem, 1.1vw, 1.05rem)。调大 → CTA 更醒目。 */
+  font-size: clamp(0.9rem, 1.1vw, 1.05rem);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(220, 235, 255, 0.78);
+  transition: color 0.35s ease;
+}
+
+.hero__callout:hover .hero__callout-cta {
+  color: #fff;
+}
+
+.hero__callout-arrow {
+  width: 13px;
+  height: 13px;
+  color: rgb(var(--hue-gold));
+  transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.hero__callout:hover .hero__callout-arrow {
+  transform: translateX(4px);
+}
+
+@media (max-width: 768px) {
+  .hero__callout {
+    margin-top: 12px;
+    padding-left: 14px;
+    gap: 4px;
+  }
+
+  .hero__callout-title {
+    font-size: 1.2rem;
+    max-width: 100%;
+  }
+
+  .hero__callout-kicker {
+    font-size: 0.95rem;
+  }
+
+  .hero__callout-cta {
+    font-size: 0.82rem;
+  }
+
+  .hero__callout-facts {
+    font-size: 0.74rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .hero__subtitle-shell {
+    flex-direction: column; /* 移动端：上下堆叠 */
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .hero__social-bar {
+    margin-left: 0;
+    padding-left: 0;
+    border-left: none;
+    justify-content: flex-end; /* 移动端：社交链接右对齐 */
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    gap: 20px;
+  }
+
+  .hero__social-link span {
+    display: none;
+  }
+
+  .hero__social-icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .hero__social-link::before {
+    width: 56px;
+    height: 56px;
+    left: 9px;
+    filter: blur(16px);
+  }
+}
+
+@media (max-width: 980px) {
+  .hero__title-area {
+    max-width: min(52rem, 80vw); /* 中等屏幕标题区最大宽度；默认标准值：min(52rem, 80vw)。 */
+  }
+}
+
+@media (max-width: 768px) {
+  .hero-section {
+    --hero-content-pad-inline: 24px;
+    --hero-panel-height: calc(100svh / 4); /* 移动端面板更高；默认标准值：1/4 视口高度。 */
+    --hero-panel-min-height: 130px;
+    --hero-subtitle-pad-top: 16px;
+    --hero-subtitle-pad-inline: 24px;
+    --hero-subtitle-pad-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .hero__title-area {
+    max-width: 100%;
+  }
+
+  .hero__title-backdrop {
+    padding: 10px 16px 12px 0;
+  }
+
+  .hero__title-backdrop::before {
+    inset: -24px -14px -18px -26px;
+    filter: blur(16px);
+  }
+
+  .hero__title {
+    font-size: clamp(2.95rem, 15.6vw, 4.7rem);
+    line-height: 0.9;
+  }
+
+  .hero__title--compact {
+    /* 移动端中文标题；默认标准值：clamp(2.45rem, 11.5vw, 3.5rem)。 */
+    font-size: clamp(2.45rem, 11.5vw, 3.5rem);
+    line-height: 1.04;
+    letter-spacing: -0.015em;
+  }
+
+  .hero__title-line--secondary {
+    margin-top: -0.1em;
+  }
+
+  .hero__subtitle {
+    font-size: 0.82rem;
+    letter-spacing: normal;
+    gap: 0.14em;
+  }
+}
+
+@keyframes hero-divider-breathe {
+  0% {
+    opacity: 0.2;
+    transform: scaleX(1);
+  }
+
+  18% {
+    opacity: 0.24;
+    transform: scaleX(1);
+  }
+
+  30% {
+    opacity: 0.42;
+    transform: scaleX(1.01);
+  }
+
+  42% {
+    opacity: 0.76;
+    transform: scaleX(1.03);
+  }
+
+  54% {
+    opacity: 0.34;
+    transform: scaleX(1.008);
+  }
+
+  100% {
+    opacity: 0.2;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes hero-subtitle-edge-bounce {
+  0% {
+    transform: translateY(0) scaleX(1);
+    opacity: 0.78;
+  }
+
+  20% {
+    transform: translateY(-2px) scaleX(1.015);
+    opacity: 0.96;
+  }
+
+  42% {
+    transform: translateY(0) scaleX(0.996);
+    opacity: 0.82;
+  }
+
+  100% {
+    transform: translateY(0) scaleX(1);
+    opacity: 0.78;
+  }
+}
+
+/* 外发光扫光动画：柔和扩散光标从左到右缓慢移动，带呼吸脉冲 */
+@keyframes hero-subtitle-glow-sweep {
+  0% {
+    left: -10%;
+    opacity: 0;
+    transform: scale(0.8);
+  }
+
+  6% {
+    opacity: 0.5;
+    transform: scale(1.1);
+  }
+
+  14% {
+    opacity: 0.85;
+    transform: scale(1.25);
+  }
+
+  22% {
+    opacity: 0.4;
+    transform: scale(1.05);
+  }
+
+  30% {
+    left: 100%;
+    opacity: 0;
+    transform: scale(0.8);
+  }
+
+  100% {
+    left: 100%;
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+/*
+ * 模糊→清晰出场动画
+ * 元素从完全模糊 + 半透明逐渐变为清晰 + 不透明。
+ * 配合 animation-fill-mode: both 使用，确保动画未开始时保持初始状态。
+ */
+@keyframes hero-blur-reveal {
+  0% {
+    filter: blur(12px);
+    opacity: 0;
+  }
+  100% {
+    filter: blur(0px);
+    opacity: 1;
+  }
+}
+
+/*
+ * 语言切换标题行入场动画
+ * 模糊+向上位移→清晰，与 hero-blur-reveal 区分开，仅作用于单行文字。
+ * 初始标准值：blur 10px，translateY 0.4em，持续 340ms。
+ */
+@keyframes hero-title-reveal {
+  from {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateY(0.4em);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+/* Hero slogan 面板：安卓/所有平台统一保持磨砂半透明，不加实底色 */

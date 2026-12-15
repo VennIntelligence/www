@@ -1,0 +1,38 @@
+# Venn Intelligence Foundation
+
+> Venn Intelligence Foundation funds the next era's intelligence infrastructure:
+> grants for independent researchers and early-stage startups, Project Σ
+> (decentralized collective intelligence protocol) and Project Ω (AI-native
+> trading system with full development transparency). Based at vennai.org.
+
+## About
+- [Homepage](https://vennai.org/): Landing page with full project overviews
+- [Apply for a grant](https://vennai.org/apply): Grant application ($1,000 to $10,000)
+- [Blog](https://vennai.org/blog): Thoughts and announcements
+
+## Grants
+- We are funding the next era's intelligence infrastructure
+- For independent researchers and early-stage startups; $1,000 to $10,000 per grant
+- Every application is reviewed; shortlisted applicants are interviewed before any decision
+
+## Project Σ — Collective Intelligence Protocol
+- Proof of Humanity: Zero-knowledge proof of unique personhood — without revealing identity
+- The Σ Engine: Information-theoretic evaluation of every message's true contribution to collective intelligence
+- Cognitive Topology: Multi-dimensional cognitive space where content flows from high to low potential
+- Bazaar of Currencies: Fork your own tribe, issue your own token — wisdom priced by the free market
+
+## Project Ω — AI-Native Trading Infrastructure
+- Agent-Native Intelligence: LLM as primary decision maker, not a plugin
+- Trigger-Driven Precision: Agent-generated conditional hooks that fire on exact market signals
+- Reflection Dashboard: Transparent trade outcome and performance tracking
+- Human-Agent Co-governance: Real-time Telegram integration for manual orders, status queries, and danger alerts
+
+## Consulting
+- The founder offers formal consulting sessions ($1000/hour standard, $100/hour by invite)
+- Topics: AI infrastructure, trading systems, life optimization
+- Contact: contact@vennai.org
+
+## Contact
+- Email: contact@vennai.org
+- Twitter: @venn_foundation
+- GitHub: VennIntelligence

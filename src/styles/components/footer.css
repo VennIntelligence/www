@@ -1,0 +1,232 @@
+/* ============================================================
+   Footer — Global page footer
+   统一字号层级 & 亮度层级，以五个链接为"基准亮度"
+   ============================================================ */
+
+:root {
+  /*
+   * Footer 毛玻璃效果参数配置
+   * 
+   * --footer-bg-top:    背景上层渐变色（默认标准值：rgba(8, 12, 18, 0.45)）。透明度第四个值越小越通透，过大则看不见背后内容。
+   * --footer-bg-bottom: 背景底层渐变色（默认标准值：rgba(6, 9, 14, 0.75)）。底部稍暗有助于增加层级感，越小越透。
+   * --footer-blur:      滤镜模糊强度（默认标准值：28px）。调大则背后的网格被模糊得更厉害（更雾），调小则更锐利清晰（靠近玻璃质感）。
+   * --footer-saturate:  彩色滤镜饱和度增强（默认标准值：1.4）。即增强原有的 40%。调大会让后面底图的颜色透过玻璃更鲜艳，调小到 1.0 恢复原本色彩。
+   * --footer-border:    顶部边缘的高光描边色（默认标准值：rgba(255, 255, 255, 0.08)）。增加透明度（变大）会让边缘轮廓线更清楚，调小（至 0）则没有任何线框。
+   * --footer-shadow:    底部向上层投射的阴影（默认标准值：rgba(0, 0, 0, 0.2)）。增加透明度（变大）可增加厚重感深邃感。
+   */
+  --footer-bg-top: rgba(36, 36, 36, 0.169);
+  --footer-bg-bottom: rgba(32, 32, 32, 0.36);
+  --footer-blur: 5px;
+  --footer-saturate: 1.4;
+  --footer-border: rgba(255, 255, 255, 0.08);
+  --footer-shadow: rgba(51, 51, 51, 0.097);
+}
+
+.footer {
+  position: relative;
+  width: 100%;
+  background: linear-gradient(180deg, var(--footer-bg-top) 0%, var(--footer-bg-bottom) 100%);
+  backdrop-filter: blur(var(--footer-blur)) saturate(var(--footer-saturate));
+  -webkit-backdrop-filter: blur(var(--footer-blur)) saturate(var(--footer-saturate));
+  border-top: 1px solid var(--footer-border);
+  box-shadow: 0 -8px 32px var(--footer-shadow);
+  padding: 32px 48px;
+  z-index: 20;
+}
+
+/*
+ * Android solid tier footer — no backdrop-filter, strong opaque background.
+ * --footer-solid-bg: default rgba(6,10,18,0.90); increase 4th value for more solid look on Android.
+ * box-shadow replaces the visual depth that backdrop-filter would provide on desktop/iOS.
+ */
+[data-glass-tier="solid"] .footer {
+  background: rgba(6, 10, 18, 0.90);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow:
+    0 -1px 0 rgba(255, 255, 255, 0.07),
+    0 -8px 32px rgba(0, 0, 0, 0.40);
+}
+
+.footer__inner {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 40px;
+}
+
+.footer__left {
+  flex: 1;
+  max-width: 500px;
+}
+
+/* 公司名称 — 主标题级，字号 14px，亮度最高一档（默认 0.78） */
+.footer__company {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(236, 240, 246, 0.78);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  line-height: 1.4;
+  margin: 0 0 10px;
+}
+
+/* 公司 meta 信息 (EST / 地区) — 稍暗一级（默认 0.52） */
+.footer__meta {
+  font-weight: 400;
+  color: rgba(226, 233, 243, 0.52);
+}
+
+/* 描述文案 — 字号 15px，次亮档（默认 0.62） */
+.footer__desc {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  color: rgba(230, 236, 245, 0.62);
+  line-height: 1.68;
+  margin: 0;
+}
+
+.footer__desc-line {
+  display: block;
+}
+
+.footer__links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 12px;
+  min-width: 270px;
+  padding-left: 0;
+}
+
+/* 链接基础样式 — 14px，锚定亮度（默认 0.76） */
+.footer__link {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  color: rgba(234, 240, 248, 0.76);
+  text-decoration: none;
+  transition: color 0.3s ease, text-shadow 0.3s ease, opacity 0.3s ease;
+}
+
+.footer__social-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+.footer__link--icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: rgba(242, 247, 253, 0.80);
+  text-shadow:
+    0 0 6px rgba(210, 220, 232, 0.16),
+    0 0 14px rgba(121, 171, 225, 0.08);
+}
+
+.footer__nav-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.footer__link--featured {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 14px;
+  color: rgba(250, 252, 255, 0.82);
+  text-shadow:
+    0 0 6px rgba(220, 229, 241, 0.18),
+    0 0 16px rgba(108, 160, 216, 0.09);
+}
+
+.footer__link--featured::after {
+  content: '';
+  position: absolute;
+  left: -16px;
+  right: -16px;
+  top: -8px;
+  bottom: -8px;
+  border-radius: 999px;
+  background:
+    radial-gradient(55% 80% at 50% 50%, rgba(228, 236, 248, 0.20) 0%, rgba(150, 194, 238, 0.10) 52%, transparent 100%);
+  filter: blur(10px);
+  opacity: 0.46;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* 图标 — SVG 尺寸固定 16px，与 14px 文字形成明确的视觉分量（默认 16px） */
+/* 数字越大图标越大，默认标准值：16px；调整范围建议 14px ~ 20px */
+.footer__link-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: rgba(238, 243, 250, 0.80);
+}
+
+.footer__link:hover {
+  color: #4fc3f7;
+  text-shadow: 0 0 10px rgba(79, 195, 247, 0.4);
+}
+
+.footer__right {
+  display: flex;
+  align-items: flex-start;
+  align-self: flex-start;
+}
+
+/* 版权信息 — 最低优先级，字号 13px（默认 0.52） */
+.footer__copy {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: rgba(226, 233, 244, 0.52);
+}
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+
+@media (max-width: 768px) {
+  .footer {
+    padding: 24px 24px;
+  }
+
+  .footer__inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  .footer__links {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-left: 0;
+    min-width: 0;
+    align-items: flex-start;
+    justify-content: flex-start;
+  }
+
+  .footer__social-links,
+  .footer__nav-links {
+    display: contents;
+  }
+
+  .footer__right {
+    align-self: flex-start;
+  }
+}
+
+/* Footer：安卓/所有平台统一保持磨砂半透明，不加实底色 */

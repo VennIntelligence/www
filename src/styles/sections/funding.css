@@ -1,0 +1,293 @@
+/* ============================================================
+   Funding Section — grants screen, second screen right after Hero
+   Transparent: the UnifiedStage droplets float behind it; a soft dark
+   vignette keeps the text legible. Editorial layout, no card boxes.
+   ============================================================ */
+
+/* ---------- Container ---------- */
+.funding-section {
+  /* 四周暗角浓度（0–1）。默认标准值：0.82。调大 → 边缘更黑、液滴只在中间露出；调小 → 液滴背景更亮更满。 */
+  --funding-vignette-alpha: 0.82;
+  /* 文字一侧（桌面端左侧）的压暗浓度（0–1）。默认标准值：0.6。调大 → 文字更易读但左侧液滴更暗；调小 → 背景更通透。 */
+  --funding-scrim-alpha: 0.6;
+  /* 分隔细线颜色。默认标准值：rgba(255,255,255,0.14)。调大 alpha → 线更明显；调小 → 更隐。 */
+  --funding-hairline: rgba(255, 255, 255, 0.14);
+  /* 背景液滴的模糊半径。默认标准值：22px。调大 → 背景更糊、和文字完全不冲突；调小 → 液滴轮廓更清楚。 */
+  --funding-bg-blur: 22px;
+  /* 背景液滴的亮度系数（1 = 不变暗）。默认标准值：0.62。调小 → 背景更暗、文字更突出；调大 → 背景更亮。 */
+  --funding-bg-dim: 0.62;
+  /* 模糊从区块顶部渐入的距离。默认标准值：22vh。调大 → 进入资助屏时模糊过渡更缓；调小 → 交界更硬。 */
+  --funding-blur-ramp: 22vh;
+
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: transparent;
+  color: #fff;
+  font-family: var(--font-sans);
+}
+
+/* Backdrop: blurs and dims the droplet stage behind this screen (ramping in from the top edge so the
+   hero → funding seam is soft), plus a dark vignette and a scrim behind the text column. No `isolation` on the section: it would cut the
+   backdrop off from the fixed WebGL canvas. */
+.funding-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  backdrop-filter: blur(var(--funding-bg-blur)) brightness(var(--funding-bg-dim));
+  -webkit-backdrop-filter: blur(var(--funding-bg-blur)) brightness(var(--funding-bg-dim));
+  mask-image: linear-gradient(180deg, transparent 0, #000 var(--funding-blur-ramp));
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 var(--funding-blur-ramp));
+  background:
+    radial-gradient(ellipse 115% 90% at 62% 50%, transparent 30%, rgb(3 5 12 / var(--funding-vignette-alpha)) 100%),
+    linear-gradient(90deg, rgb(3 5 12 / var(--funding-scrim-alpha)) 0%, rgb(3 5 12 / calc(var(--funding-scrim-alpha) * 0.45)) 42%, transparent 72%);
+}
+
+/* Android: backdrop-filter is unreliable, so dim with a flat translucent layer instead of blur. */
+[data-glass-tier="solid"] .funding-section::before {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background-color: rgb(3 5 12 / 0.5);
+}
+
+/* Buttons here read larger than the shared glass-btn default. Default: clamp(0.95rem, 1.15vw, 1.05rem). */
+.funding-cta-row .glass-btn {
+  font-size: clamp(0.95rem, 1.15vw, 1.05rem);
+}
+
+@media (max-width: 767px) {
+  /* Mobile: text spans the full width, so the scrim covers everything evenly. */
+  .funding-section::before {
+    background:
+      linear-gradient(180deg, transparent 75%, rgb(5 8 15 / 0.92) 100%),
+      radial-gradient(ellipse 140% 80% at 50% 45%, transparent 25%, rgb(3 5 12 / var(--funding-vignette-alpha)) 100%),
+      rgb(3 5 12 / calc(var(--funding-scrim-alpha) * 0.6));
+  }
+}
+
+.funding-content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  /* Padding. Default: 112px top (clears the navbar), 40px sides, 72px bottom. */
+  padding: 112px 40px 72px;
+}
+
+@media (max-width: 767px) {
+  .funding-content {
+    padding: 96px 24px calc(64px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* ---------- Kicker: mono label + hairline ---------- */
+.funding-kicker {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 22px;
+  font-family: var(--font-mono);
+  /* 标签"资助"字号。默认标准值：clamp(0.92rem, 1.1vw, 1.05rem)。 */
+  font-size: clamp(0.92rem, 1.1vw, 1.05rem);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgb(var(--hue-gold) / 0.85);
+}
+
+.funding-kicker__rule {
+  /* 标签后细线长度。默认标准值：56px。调大 → 线更长更显眼；调小 → 更含蓄。 */
+  width: 56px;
+  height: 1px;
+  background: linear-gradient(90deg, rgb(var(--hue-gold) / 0.6), transparent);
+}
+
+/* ---------- Heading: light sans + serif last line (same as Σ / Ω) ---------- */
+.funding-heading {
+  font-size: clamp(1.8rem, 4.5vw, 3.5rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+.funding-heading__light {
+  font-weight: 300;
+}
+
+.funding-heading__display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0;
+  /* Fallback color */
+  color: rgb(var(--hue-gold-bright) / 0.96);
+}
+
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .funding-heading__display {
+    background: linear-gradient(135deg, rgb(var(--hue-gold-bright)), rgb(var(--hue-gold-deep) / 0.85));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+/* ---------- Subtitle ---------- */
+.funding-subline {
+  margin-top: 20px;
+  /* Font size. Default: clamp(1rem, 1.5vw, 1.25rem). */
+  font-size: clamp(1rem, 1.5vw, 1.25rem);
+  font-weight: 400;
+  line-height: 1.6;
+  /* 暖白正文色。默认标准值：rgba(255,246,230,0.8)。调大 alpha → 更亮；调小 → 更低调。 */
+  color: rgba(255, 246, 230, 0.8);
+  max-width: 620px;
+}
+
+/* ---------- Key facts: three frosted glass cards lifted off the blurred backdrop ---------- */
+.funding-facts {
+  /* 卡片底色白色透明度。默认标准值：0.06。调大 → 卡片更白更"实"；调小 → 更通透、和背景更接近。 */
+  --funding-card-fill: 0.06;
+  /* 卡片自身的磨砂模糊半径。默认标准值：18px。调大 → 卡片后方更糊、磨砂感更重；调小 → 更像清透玻璃。 */
+  --funding-card-blur: 18px;
+  /* 卡片圆角。默认标准值：14px。调大 → 更圆润；调小 → 更方正。 */
+  --funding-card-radius: 14px;
+
+  margin: 44px 0 0;
+  max-width: 980px;
+  display: grid;
+  grid-template-columns: auto 1fr 1fr;
+  gap: 14px;
+}
+
+.funding-fact {
+  min-width: 0;
+  display: flex;
+  flex-direction: column-reverse; /* value above its label; dt stays first in the DOM */
+  justify-content: space-between; /* labels line up along the card bottoms whatever the value size */
+  gap: 10px;
+  padding: 22px 26px;
+  border-radius: var(--funding-card-radius);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: linear-gradient(160deg, rgb(255 255 255 / calc(var(--funding-card-fill) * 1.6)), rgb(255 255 255 / var(--funding-card-fill)));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 18px 40px -24px rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(var(--funding-card-blur)) saturate(1.3);
+  -webkit-backdrop-filter: blur(var(--funding-card-blur)) saturate(1.3);
+}
+
+[data-glass-tier="solid"] .funding-fact {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: rgb(22 26 36 / 0.72);
+}
+
+.funding-fact__label {
+  font-family: var(--font-mono);
+  /* 要点小标题字号。默认标准值：clamp(0.82rem, 0.95vw, 0.92rem)。 */
+  font-size: clamp(0.82rem, 0.95vw, 0.92rem);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.funding-fact__value {
+  margin: 0;
+  font-size: clamp(1rem, 1.35vw, 1.15rem);
+  font-weight: 500;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+/* The amount is the headline figure: large, tightly set serif numerals in a gold gradient.
+   The numbers count up whenever they come on screen (FundingSection). */
+.funding-fact:first-child .funding-fact__value {
+  font-family: var(--font-display);
+  /* 金额字号。默认标准值：clamp(1.9rem, 3.2vw, 2.7rem)。调大 → 金额更抢眼；调小 → 和其他两格更平衡。 */
+  font-size: clamp(1.9rem, 3.2vw, 2.7rem);
+  font-weight: 400;
+  /* 金额字距（负值 = 更紧）。默认标准值：-0.045em。调得更负 → 数字挤得更紧更像标题；往 0 调 → 更松。 */
+  letter-spacing: -0.045em;
+  line-height: 1;
+  white-space: nowrap;
+  color: rgb(var(--hue-gold-bright));
+}
+
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .funding-fact:first-child .funding-fact__value {
+    background: linear-gradient(135deg, rgb(var(--hue-gold-bright)), rgb(var(--hue-gold-deep)));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+/* Each rolling figure reserves its final width (set inline) and grows leftward, so the card never jitters. */
+.funding-amount__num {
+  display: inline-block;
+  text-align: right;
+}
+
+.funding-amount__dash {
+  margin: 0 0.18em;
+  opacity: 0.6;
+}
+
+/* Unit word (zh "美元") stays in the sans face so it never falls back to a Song serif. */
+.funding-amount__suffix {
+  margin-left: 0.35em;
+  font-family: var(--font-sans);
+  font-size: 0.42em;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.6);
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.6);
+}
+
+@media (max-width: 767px) {
+  .funding-facts {
+    margin-top: 32px;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .funding-fact {
+    padding: 16px 20px;
+  }
+}
+
+/* ---------- CTAs ---------- */
+.funding-cta-row {
+  margin-top: 36px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+/* ---------- Reveal animation (opacity + transform only), staggered top to bottom ---------- */
+.funding-reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.funding-reveal.is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* 入场错峰间隔。默认标准值：每个元素 0.08s。调大 → 逐行出现更慢更有层次；调小 → 几乎同时出现。 */
+.funding-content > .funding-reveal:nth-child(2) { transition-delay: 0.08s; }
+.funding-content > .funding-reveal:nth-child(3) { transition-delay: 0.16s; }
+.funding-content > .funding-reveal:nth-child(4) { transition-delay: 0.24s; }
+.funding-content > .funding-reveal:nth-child(5) { transition-delay: 0.32s; }

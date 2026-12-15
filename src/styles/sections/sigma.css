@@ -1,0 +1,476 @@
+/* ============================================================
+   About Section — Project Σ 介绍
+   Glass cube background · 四大支柱卡片 · CTA
+   Desktop: 单屏底部对齐 / Mobile: 分两屏（标题屏 + 支柱屏）
+   ============================================================ */
+
+/* ---------- 容器 ---------- */
+.sigma-section {
+  --about-bg: 0 0% 0%;
+  --about-fg: 0 0% 100%;
+
+  position: relative;
+  z-index: 1; /* 内容层高于 UnifiedStage(z-index:0)；About 阶段 UnifiedStage 会提升到 z-index:2 */
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  /* 背景改为透明 — UnifiedStage 提供渲染内容 */
+  background: transparent;
+  color: hsl(var(--about-fg));
+  overflow: visible;
+  font-family: var(--font-sans);
+  /* 让点击穿透到 UnifiedStage，内容子元素单独开启 pointer-events */
+  pointer-events: none;
+  cursor: default;
+}
+
+.sigma-section.is-rotating {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.sigma-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  /* Desktop：左 2/5 半透明黑磨砂 → 右 3/5 全透明，提升标题可读性。
+   * 默认标准值：rgba(0,0,0,0.72) 在 0%，到 40% 处完全透明。
+   * 调大 0.72 → 遮罩更暗更遮；调小 → 更透。
+   * 调大 40% → 遮罩覆盖范围更宽。 */
+  /* 左侧几乎全黑，保持到15%才开始过渡，65%处完全透明，右边全透明。
+   * 默认标准值：0%→rgba(0,0,0,0.95)，15%→0.95，65%→0.0。
+   * 调大第一、二项透明度 → 左侧更暗；调大65% → 遮罩覆盖范围更宽。 */
+  background: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0.99) 0%,
+    rgba(0, 0, 0, 0.0) 35%,
+    rgba(0, 0, 0, 0.0)  100%
+  );
+}
+
+/* Mobile：上 1/3 半透明黑磨砂 → 下 2/3 全透明 */
+@media (max-width: 767px) {
+  .sigma-section::before {
+    background: linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0.85) 0%,
+      rgba(0, 0, 0, 0.4) 15%,
+      rgba(0, 0, 0, 0.0)  40%
+    );
+  }
+}
+
+/* ---------- Three.js 玻璃方块背景 ---------- */
+.about-glass-cube {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  filter: saturate(1.08);
+}
+
+.about-glass-cube canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/*
+ * 移动端：限制玻璃方块画布到 section 顶部 100vh
+ * 原因：section 在移动端高度 ≥200vh（两屏），inset:0 会让画布拉伸到整个高度，
+ * 导致 SDF 空间中方块出现在第一屏底部。限定 height:100vh 后方块回到上半区域。
+ */
+@media (max-width: 767px) {
+  .about-glass-cube {
+    bottom: auto;
+    height: 100vh;
+    height: 100svh;
+  }
+}
+
+/* ---------- 主内容 ---------- */
+.sigma-content {
+  position: relative;
+  z-index: 10;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 40px 60px;
+  pointer-events: auto;
+}
+
+@media (max-width: 767px) {
+  .sigma-content {
+    justify-content: flex-start;
+    padding: 0 24px 0;
+  }
+}
+
+/* ---------- 两屏布局（移动端） ---------- */
+/* Desktop: screen-1 和 screen-2 正常流式堆叠 */
+.sigma-screen-1 {
+  /* Desktop 无特殊处理 */
+}
+
+.sigma-screen-2 {
+  /* Desktop 无特殊处理 */
+}
+
+@media (max-width: 767px) {
+  /* 移动端第一屏：上半留空给方块，内容底部对齐 */
+  .sigma-screen-1 {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    /* 底部内边距 — 确保 manifesto 文字不被截断；
+       默认标准值：calc(24px + env(safe-area-inset-bottom, 0px))。 */
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* 移动端第二屏：支柱卡片独立一屏 */
+  .sigma-screen-2 {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 40px 0;
+  }
+}
+
+/* ---------- 两栏布局 ---------- */
+.sigma-columns {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 60px;
+}
+
+@media (max-width: 1023px) {
+  .sigma-columns {
+    flex-direction: column;
+    gap: 24px;
+    align-items: flex-start;
+  }
+}
+
+/* ---------- 标题 ---------- */
+.sigma-heading {
+  flex: 1;
+}
+
+.sigma-heading__h2 {
+  font-size: clamp(1.8rem, 4.5vw, 3.5rem);
+  line-height: 1.0;
+  letter-spacing: -0.02em;
+  color: hsl(var(--about-fg));
+  /* 大标题短文本，禁止词内断行，整词换行 */
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+.sigma-heading__light {
+  font-weight: 300;
+  /* key 变更重挂载时触发此动画；默认标准值：320ms。 */
+  animation: about-title-reveal 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 每行错开 50ms，形成依次入场感 */
+.sigma-heading__light + br + .sigma-heading__light {
+  animation-delay: 50ms;
+}
+.sigma-heading__light + br + .sigma-heading__light + br + .sigma-heading__display,
+.sigma-heading__display {
+  /* 展示衬线（Gilda Display）+ 渐变裁切：末行与前两行无衬线细体形成编辑感对比。
+     Gilda 仅有 400 字重（font-synthesis: none 下 600 不会伪加粗），故显式用 400；
+     衬线字形偏宽，字距放宽到 0 平衡视觉密度。 */
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0;
+  /* 兜底色：即使渐变裁剪不生效也保持可见 */
+  color: rgb(var(--hue-blue-bright) / 0.96);
+  animation: about-title-reveal 320ms cubic-bezier(0.22, 1, 0.36, 1) 100ms both;
+}
+
+/*
+ * MagnetText 会把文本拆成 .magnet-char；渐变裁剪需要挂在字符节点上，
+ * 否则父层 text-fill 透明会导致整行“可选中但看不见”。
+ */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .sigma-heading__display .magnet-char {
+    background: linear-gradient(135deg, rgb(var(--hue-blue-bright)), rgb(var(--hue-blue) / 0.8));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+/* ---------- CTA below the heading ---------- */
+.sigma-cta-inline {
+  margin-top: 32px;
+}
+
+/* Σ keeps its pill-shaped CTA (button styles: styles/components/glass-button.css). Default: 100px. */
+.sigma-cta-inline .glass-btn {
+  --glass-btn-radius: 100px;
+}
+
+/*
+ * 安卓 solid tier fallback — 宣言面板 (manifesto)
+ * 安卓上 backdrop-filter 渲染透明，文字不可读。改用增强半透明底。
+ * 默认标准值：rgba(12,16,24,0.72)；调大更实，调小面板会变透明。
+ */
+[data-glass-tier="solid"] .sigma-manifesto {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.06) 0%,
+      rgba(255, 255, 255, 0.02) 100%
+    ),
+    rgba(12, 16, 24, 0.72);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-color: rgba(255, 255, 255, 0.12);
+  border-top-color: rgba(255, 255, 255, 0.20);
+  box-shadow:
+    0 4px 20px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+/*
+ * 安卓 solid tier fallback — 支柱卡片 (pillar)
+ * 底板改为不透明深色，蓝色高光取代 backdrop 磨砂效果。
+ * 默认标准值：rgba(16,20,28,0.78)；调大更实，调小卡片会变透明。
+ */
+[data-glass-tier="solid"] .sigma-pillar {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(100, 180, 255, 0.05) 0%,
+      rgba(255, 255, 255, 0.03) 40%,
+      transparent 100%
+    ),
+    rgba(16, 20, 28, 0.78);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-color: rgba(255, 255, 255, 0.16);
+  border-top-color: rgba(255, 255, 255, 0.26);
+  box-shadow:
+    0 4px 20px rgba(0, 0, 0, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.20);
+}
+
+[data-glass-tier="solid"] .sigma-pillar:hover {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(100, 180, 255, 0.08) 0%,
+      rgba(100, 180, 255, 0.03) 40%,
+      transparent 100%
+    ),
+    rgba(20, 24, 32, 0.82);
+}
+
+/* ---------- 宣言摘要（含磨砂玻璃底板） ---------- */
+/*
+ * 白色磨砂玻璃底板：托住 "The internet connected 5 billion people..."
+ * 和 "believes it is not a failure..." 两段小字内容。
+ * 默认标准值：rgba(255,255,255,0.06) + blur(14px)。
+ * 调大 alpha 则底板更明显；调大 blur 则磨砂感更强。
+ */
+.sigma-manifesto {
+  max-width: 480px;
+  min-width: 0; /* flex/grid 子项默认 min-width:auto，显式置零防止移动端溢出 */
+  overflow: hidden;
+  padding: 20px 24px;
+
+  /* \u6bd4\u4e0b\u65b9\u5361\u7247\u66f4\u6d45\uff0c\u5f62\u6210\u5c42\u7ea7\u533a\u5206\uff1b\u9ed8\u8ba4\u6807\u51c6\u503c\uff1argba(255,255,255,0.04) + blur(10px)\u3002\n   * \u8c03\u5927 alpha/blur \u5219\u66f4\u63a5\u8fd1\u5361\u7247\u3002 */
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(10px) saturate(1.1);
+  -webkit-backdrop-filter: blur(10px) saturate(1.1);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-top-color: rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  box-shadow:
+    0 2px 12px rgba(0, 0, 0, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.10);
+}
+
+.sigma-manifesto__text {
+  /* 正文字号对齐 hero slogan；默认标准值：clamp(0.86rem, 1.2vw, 1.02rem) */
+  font-size: clamp(0.86rem, 1.2vw, 1.02rem);
+  line-height: 1.7;
+  color: hsl(var(--about-fg) / 0.55);
+  margin: 0 0 14px;
+  /* 允许长单词在容器边界断行，防止移动端撑出卡片 */
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.sigma-manifesto__highlight {
+  /* 高亮文字略大于正文；默认标准值：clamp(0.9rem, 1.3vw, 1.08rem) */
+  font-size: clamp(0.9rem, 1.3vw, 1.08rem);
+  line-height: 1.6;
+  font-weight: 500;
+  color: hsl(var(--about-fg) / 0.85);
+  margin: 0;
+  padding-left: 14px;
+  border-left: 2px solid rgba(120, 180, 255, 0.4);
+  /* 允许长单词在容器边界断行，防止移动端撑出卡片 */
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+/* ---------- 四大支柱 ---------- */
+.sigma-pillars {
+  margin-top: 40px;
+  position: relative;
+  z-index: 10;
+}
+
+@media (max-width: 767px) {
+  .sigma-pillars {
+    margin-top: 0;
+  }
+}
+
+.sigma-pillars__label {
+  display: block;
+  /* 支柱标签字号；默认标准值：clamp(0.8rem, 1vw, 0.9rem) */
+  font-size: clamp(0.8rem, 1vw, 0.9rem);
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: hsl(var(--about-fg) / 0.5);
+  margin-bottom: 16px;
+  /* 允许长单词在容器边界断行，防止移动端撑出卡片 */
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.sigma-pillars__grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+@media (max-width: 1023px) {
+  .sigma-pillars__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .sigma-pillars__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sigma-pillar {
+  min-width: 0; /* grid 子项默认 min-width:auto，显式置零防止移动端溢出 */
+  overflow: hidden;
+  padding: 20px;
+  border-radius: 12px;
+  /* 白色磨砂玻璃卡片底板；默认标准值：rgba(255,255,255,0.08) + blur(14px)。
+   * 调大 alpha 则底板更不透明；调大 blur 则磨砂感更强。 */
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-top-color: rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.sigma-pillar:hover {
+  background: rgba(255, 255, 255, 0.13);
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+/* 序号 + 标题同行显示 */
+.sigma-pillar__header {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.sigma-pillar__icon {
+  display: inline-block;
+  /* 序号字号；默认标准值：clamp(0.85rem, 1.1vw, 1rem) */
+  font-size: clamp(0.85rem, 1.1vw, 1rem);
+  font-weight: 600;
+  color: rgba(140, 200, 255, 0.7);
+  letter-spacing: 0.05em;
+  flex-shrink: 0;
+}
+
+.sigma-pillar__title {
+  /* 卡片标题字号；默认标准值：clamp(0.9rem, 1.2vw, 1.05rem) */
+  font-size: clamp(0.9rem, 1.2vw, 1.05rem);
+  font-weight: 600;
+  color: hsl(var(--about-fg) / 0.92);
+  margin: 0;
+  letter-spacing: 0.01em;
+  /* 允许长单词在容器边界断行，防止移动端撑出卡片 */
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.sigma-pillar__desc {
+  /* 卡片描述字号；默认标准值：clamp(0.82rem, 1.1vw, 0.95rem) */
+  font-size: clamp(0.82rem, 1.1vw, 0.95rem);
+  line-height: 1.6;
+  /* 底板变浅后从 0.48 提到 0.72，保证可读性；默认标准值：0.72 */
+  color: hsl(var(--about-fg) / 0.72);
+  margin: 0;
+  /* 允许长单词在容器边界断行，防止移动端撑出卡片 */
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+/* ---------- 模糊→清晰出场动画（scroll 触发） ---------- */
+/*
+ * 初始状态：模糊+透明。
+ * 当 framer-motion 检测到 inView 后，添加 .is-revealed 类触发清晰化。
+ * 持续时间；默认标准值：1.2s。模糊程度；默认标准值：16px。
+ */
+.sigma-blur-reveal {
+  filter: blur(16px);
+  opacity: 0;
+  transition: filter 1.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sigma-blur-reveal.is-revealed {
+  filter: blur(0px);
+  opacity: 1;
+}
+
+/*
+ * 语言切换标题行入场动画
+ * 模糊+向上位移→清晰，与 about-blur-reveal scroll触发独立。
+ * 初始标准值：blur 8px，translateY 0.3em，持续 320ms。
+ */
+@keyframes about-title-reveal {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(0.3em);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+/* About Section：安卓/所有平台统一保持磨砂半透明，不加实底色 */
