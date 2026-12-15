@@ -242,6 +242,22 @@
   transform: translateX(2.5%);
 }
 
+.consultants-avatar__mark {
+  /* Engraved VAI mark: a darkened cut with a light lower lip. Sits below the ::before
+   * reflection bands (z-index 1), so the sweep passes over it like over the metal. */
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 0;
+  height: 36%;
+  width: auto;
+  transform: translate(-50%, -50%);
+  fill: rgba(70, 40, 8, 0.42);
+  filter:
+    drop-shadow(1px 1.5px 0 rgba(255, 238, 176, 0.75))
+    drop-shadow(-1px -1px 0 rgba(40, 20, 2, 0.5));
+}
+
 .consultants-profile__name {
   margin: 2px 0 0;
   font-size: clamp(1.6rem, 2.2vw, 2.2rem);

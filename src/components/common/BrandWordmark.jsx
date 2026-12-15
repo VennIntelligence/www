@@ -1,5 +1,5 @@
 import '../../styles/components/brand-wordmark.css';
-import { BRAND_MARK } from '../../config/brandMark';
+import BrandMark from './BrandMark';
 
 const BRAND_LABELS = {
   full: 'Venn AI',
@@ -24,9 +24,7 @@ export default function BrandWordmark({
       aria-label={label}
       {...props}
     >
-      <svg className="brand-wordmark__mark" viewBox={BRAND_MARK.viewBox} aria-hidden="true" focusable="false">
-        <path d={BRAND_MARK.d} />
-      </svg>
+      <BrandMark className="brand-wordmark__mark" />
       <span className="brand-wordmark__text">{label}</span>
     </span>
   );

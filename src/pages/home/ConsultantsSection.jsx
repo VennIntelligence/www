@@ -4,6 +4,7 @@ import { useLanguage } from '../../context/useLanguage';
 import useConsultingCheckout from '../../hooks/useConsultingCheckout';
 import LiquidGoldBackground from '../../components/LiquidGoldBackground';
 import { IconArrowRight } from '../../components/common/SocialIcons';
+import BrandMark from '../../components/common/BrandMark';
 import '../../styles/sections/consultants.css';
 import {
   SECTION_OVERLAY_BG,
@@ -66,7 +67,9 @@ export default function ConsultantsSection({ children }) {
             {/* Panel 1: Profile */}
             <GlassPanel variant="profile">
               <div className="consultants-panel__inner consultants-panel__inner--profile">
-                <div className="consultants-avatar" aria-hidden="true" />
+                <div className="consultants-avatar" aria-hidden="true">
+                  <BrandMark className="consultants-avatar__mark" />
+                </div>
 
                 <h2 className="consultants-profile__name">{content.name}</h2>
 
